@@ -98,11 +98,13 @@ public class JavaGui extends JFrame {
         noninverting.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                JTextField voField = new JTextField();
                 JTextField r1Field = new JTextField();
                 JTextField rfField = new JTextField();
                 JTextField vccField = new JTextField();
 
                 Object[] message = {
+                        "Enter Vo: ", voField,
                         "Enter R1:", r1Field,
                         "Enter RF:", rfField,
                         "Enter Vi: ", vccField
