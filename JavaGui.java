@@ -93,63 +93,123 @@ public class JavaGui extends JFrame {
             }
         });
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        //Only Jayson
+        //////////////////////////////////////////////////////////////////////////////////////////////////////
+        /// Jayson - Non Inverting and Integrator Buttons
+        // Non-Inverting Button Action
         noninverting.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                JTextField voField = new JTextField();
-                JTextField r1Field = new JTextField();
-                JTextField rfField = new JTextField();
-                JTextField vccField = new JTextField();
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        JTextField vinField = new JTextField();
+        JComboBox<String> vinUnit = new JComboBox<>(new String[]{"V", "mV"});
+        JTextField r1Field = new JTextField();
+        JComboBox<String> r1Unit = new JComboBox<>(new String[]{"", "k", "M"});
+        JTextField r2Field = new JTextField();
+        JComboBox<String> r2Unit = new JComboBox<>(new String[]{"", "k", "M"});
 
-                Object[] message = {
-                        "Enter Vo: ", voField,
-                        "Enter R1:", r1Field,
-                        "Enter RF:", rfField,
-                        "Enter Vi: ", vccField
-                };
+        Object[] message = {
+                "Enter Vin:", vinField, vinUnit,
+                "Enter R1:", r1Field, r1Unit,
+                "Enter RF:", r2Field, r2Unit
+        };
 
-                int option = JOptionPane.showConfirmDialog(
-                        null, message, "Enter Values", JOptionPane.OK_CANCEL_OPTION);
+        int option = JOptionPane.showConfirmDialog(
+                null, message, "Non-Inverting Amplifier", JOptionPane.OK_CANCEL_OPTION);
 
-                if (option == JOptionPane.OK_OPTION) {
-                    String r1 = r1Field.getText();
-                    String rf = rfField.getText();
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                double vin = Double.parseDouble(vinField.getText());
+                String vinUnitStr = (String) vinUnit.getSelectedItem();
+                boolean isMv = "mV".equals(vinUnitStr);
+                if (isMv) vin *= 1e-3;
 
-                    System.out.println("r1: " + r1);
-                    System.out.println("r2: " + rf);
+                System.out.println(vin);
+                double r1 = Double.parseDouble(r1Field.getText());
+                String r1UnitStr = (String) r1Unit.getSelectedItem();
+                if ("k".equals(r1UnitStr)) r1 *= 1e3;
+                else if ("M".equals(r1UnitStr)) r1 *= 1e6;
+
+                double r2 = Double.parseDouble(r2Field.getText());
+                String r2UnitStr = (String) r2Unit.getSelectedItem();
+                if ("k".equals(r2UnitStr)) r2 *= 1e3;
+                else if ("M".equals(r2UnitStr)) r2 *= 1e6;
+
+                NonInverter nonInverter = new NonInverter();
+                double vout = nonInverter.calculate(vin, r1, r2);
+
+                // Output in the same unit as Vin
+                if (isMv) {
+                    JOptionPane.showMessageDialog(null, String.format("Output Voltage (Vout): %.3f mV", vout));
+                } else {
+                    JOptionPane.showMessageDialog(null, String.format("Output Voltage (Vout): %.6f V", vout));
                 }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(null, "Invalid input. Please enter numbers.");
             }
-        });
+        }
+    }
+});
 
+        // Integrator Button Action
         integrator.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                JTextField ViField = new JTextField();
-                JTextField rField = new JTextField();
-                JTextField cField = new JTextField();
-                JTextField tField = new JTextField();
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        JTextField vinField = new JTextField();
+        JComboBox<String> vinUnit = new JComboBox<>(new String[]{"V", "mV"});
+        JTextField rField = new JTextField();
+        JComboBox<String> rUnit = new JComboBox<>(new String[]{"", "k", "M"});
+        JTextField cField = new JTextField();
+        JComboBox<String> cUnit = new JComboBox<>(new String[]{"", "u", "n", "p"});
+        JTextField tField = new JTextField();
+        JComboBox<String> tUnit = new JComboBox<>(new String[]{"s", "ms", "min", "hr"});
+        JComboBox<String> outUnit = new JComboBox<>(new String[]{"V", "mV"});
 
-                Object[] message = {
-                        "Enter Vi:", ViField,
-                        "Enter R: ", rField,
-                        "Enter C: ", cField,
-                        "Enter t: ", tField
-                };
+        Object[] message = {
+                "Enter Vin:", vinField, vinUnit,
+                "Enter R:", rField, rUnit,
+                "Enter C:", cField, cUnit,
+                "Enter t:", tField, tUnit,
+                "Output unit:", outUnit
+        };
 
-                int option = JOptionPane.showConfirmDialog(
-                        null, message, "Enter Values", JOptionPane.OK_CANCEL_OPTION);
+        int option = JOptionPane.showConfirmDialog(
+                null, message, "Integrator", JOptionPane.OK_CANCEL_OPTION);
 
-                if (option == JOptionPane.OK_OPTION) {
-                    String r1 = ViField.getText();
-                    String r2 = cField.getText();
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                double vin = Double.parseDouble(vinField.getText());
+                String vinUnitStr = (String) vinUnit.getSelectedItem();
+                if ("mV".equals(vinUnitStr)) vin *= 1e-3;
 
-                    System.out.println("r1: " + r1);
-                    System.out.println("r2: " + r2);
-                }
+                double r = Double.parseDouble(rField.getText());
+                String rUnitStr = (String) rUnit.getSelectedItem();
+                if ("k".equals(rUnitStr)) r *= 1e3;
+                else if ("M".equals(rUnitStr)) r *= 1e6;
+
+                double c = Double.parseDouble(cField.getText());
+                String cUnitStr = (String) cUnit.getSelectedItem();
+                if ("u".equals(cUnitStr)) c *= 1e-6;
+                else if ("n".equals(cUnitStr)) c *= 1e-9;
+                else if ("p".equals(cUnitStr)) c *= 1e-12;
+
+                double t = Double.parseDouble(tField.getText());
+                String tUnitStr = (String) tUnit.getSelectedItem();
+                if ("ms".equals(tUnitStr)) t *= 1e-3;
+                else if ("min".equals(tUnitStr)) t *= 60;
+                else if ("hr".equals(tUnitStr)) t *= 3600;
+
+                Integrator integratorCalc = new Integrator();
+                double vout = integratorCalc.calculate(vin, r, c, t);
+
+                String outUnitStr = (String) outUnit.getSelectedItem();
+                if ("mV".equals(outUnitStr)) vout *= 1e3;
+
+                JOptionPane.showMessageDialog(null, "Output Voltage (Vout): " + vout + " " + outUnitStr);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(null, "Invalid input. Please enter numbers.");
             }
-        });
+        }
+    }
+});
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
