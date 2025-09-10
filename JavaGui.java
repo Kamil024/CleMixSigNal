@@ -69,29 +69,128 @@ public class JavaGui extends JFrame {
         addtoCon(cvc,0,5,1,1);
         addtoCon(vcc,0,6,1,1);
 
-        inverting.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                JTextField r1Field = new JTextField();
-                JTextField r2Field = new JTextField();
+         inverting.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        JTextField r1Field = new JTextField();
+        JComboBox<String> r1Unit = new JComboBox<>(new String[]{"Ω", "kΩ"});
+        JTextField rfField = new JTextField();
+        JComboBox<String> rfUnit = new JComboBox<>(new String[]{"Ω", "kΩ"});
+        JTextField viField = new JTextField();
+        JComboBox<String> viUnit = new JComboBox<>(new String[]{"V", "mV"});
 
-                Object[] message = {
-                        "Enter r1:", r1Field,
-                        "Enter r2:", r2Field
-                };
+        Object[] message = {
+                "Enter R1:", r1Field, r1Unit,
+                "Enter Rf:", rfField, rfUnit,
+                "Enter Vi:", viField, viUnit
+        };
 
-                int option = JOptionPane.showConfirmDialog(
-                        null, message, "Enter Values", JOptionPane.OK_CANCEL_OPTION);
+        int option = JOptionPane.showConfirmDialog(
+                null, message, "Enter Values", JOptionPane.OK_CANCEL_OPTION);
 
-                if (option == JOptionPane.OK_OPTION) {
-                    String r1 = r1Field.getText();
-                    String r2 = r2Field.getText();
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                double r1 = Double.parseDouble(r1Field.getText());
+                double rf = Double.parseDouble(rfField.getText());
+                double vi = Double.parseDouble(viField.getText());
 
-                    System.out.println("r1: " + r1);
-                    System.out.println("r2: " + r2);
+                if (r1Unit.getSelectedItem().equals("kΩ")) r1 *= 1000;
+                if (rfUnit.getSelectedItem().equals("kΩ")) rf *= 1000;
+
+                String selectedViUnit = (String) viUnit.getSelectedItem();
+
+                double viVolts = vi;
+                if (selectedViUnit.equals("mV")) viVolts = vi / 1000.0;
+
+                double voVolts = -(rf / r1) * viVolts;
+
+                double voFinal = voVolts;
+                String voUnit = "V";
+                if (selectedViUnit.equals("mV")) {
+                    voFinal = voVolts * 1000.0;
+                    voUnit = "mV";
                 }
+
+                String formattedVo = String.format("%.2f %s", voFinal, voUnit);
+
+                JOptionPane.showMessageDialog(null,
+                        "The output voltage (Vo) is: " + formattedVo,
+                        "Result", JOptionPane.INFORMATION_MESSAGE);
+
+                // Ask if user wants voltage gain
+                int computeGain = JOptionPane.showConfirmDialog(
+                        null, "Do you want to compute the Voltage Gain?",
+                        "Next Step", JOptionPane.YES_NO_OPTION);
+
+                if (computeGain == JOptionPane.YES_OPTION) {
+                    double gain = Math.abs(rf / r1); // absolute value
+                    String formattedGain = String.format("Voltage Gain (Av): %.2f", gain);
+                    JOptionPane.showMessageDialog(null, formattedGain,
+                            "Voltage Gain", JOptionPane.INFORMATION_MESSAGE);
+                }
+
+                int computeMore = JOptionPane.showConfirmDialog(
+                        null, "Do you want to compute Power and Current?",
+                        "Next Step", JOptionPane.YES_NO_OPTION);
+
+                if (computeMore == JOptionPane.YES_OPTION) {
+                    JTextField rlField = new JTextField();
+                    JComboBox<String> rlUnit = new JComboBox<>(new String[]{"Ω", "kΩ"});
+
+                    Object[] message2 = {
+                            "Enter Load Resistance (RL):", rlField, rlUnit
+                    };
+
+                    int option2 = JOptionPane.showConfirmDialog(
+                            null, message2, "Power & Current", JOptionPane.OK_CANCEL_OPTION);
+
+                    if (option2 == JOptionPane.OK_OPTION) {
+                        try {
+                            double rl = Double.parseDouble(rlField.getText());
+                            if (rlUnit.getSelectedItem().equals("kΩ")) rl *= 1000;
+
+                            double current = voVolts / rl;   // A
+                            double power = voVolts * current; // W
+
+                            String currentStr;
+                            if (Math.abs(current) >= 1) {
+                                currentStr = String.format("%.2f A", current);
+                            } else if (Math.abs(current) >= 1e-3) {
+                                currentStr = String.format("%.2f mA", current * 1e3);
+                            } else {
+                                currentStr = String.format("%.2f µA", current * 1e6);
+                            }
+
+                            String powerStr;
+                            if (Math.abs(power) >= 1) {
+                                powerStr = String.format("%.2f W", power);
+                            } else if (Math.abs(power) >= 1e-3) {
+                                powerStr = String.format("%.2f mW", power * 1e3);
+                            } else {
+                                powerStr = String.format("%.2f µW", power * 1e6);
+                            }
+
+                            String result = "Current (I): " + currentStr + "\nPower (P): " + powerStr;
+
+                            JOptionPane.showMessageDialog(null, result,
+                                    "Results", JOptionPane.INFORMATION_MESSAGE);
+
+                        } catch (NumberFormatException ex) {
+                            JOptionPane.showMessageDialog(null,
+                                    "Please enter a valid numeric value for RL.",
+                                    "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(null,
+                        "Please enter valid numeric values.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
             }
-        });
+        }
+    }
+});
 
         //////////////////////////////////////////////////////////////////////////////////////////////////////
         /// Jayson - Non Inverting and Integrator Buttons
