@@ -192,6 +192,164 @@ public class JavaGui extends JFrame {
     }
 });
 
+vcc.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String[] choices = {
+                        "Calculate Io (Output Current)",
+                        "Calculate Rf (Feedback Resistor)",
+                        "Calculate Vin (Input Voltage)"
+                };
+
+                String selection = (String) JOptionPane.showInputDialog(
+                        null,
+                        "What do you want to calculate?",
+                        "Voltage to Current Converter",
+                        JOptionPane.PLAIN_MESSAGE, // no icon
+                        null,
+                        choices,
+                        choices[0]);
+
+                if (selection == null) return; // Cancel pressed
+
+                // --- Calculate Io ---
+                if (selection.equals(choices[0])) {
+                    JTextField vinField = new JTextField();
+                    JComboBox<String> vinUnit = new JComboBox<>(new String[]{"V", "mV"});
+                    JTextField rfField = new JTextField();
+                    JComboBox<String> rfUnit = new JComboBox<>(new String[]{"Ω", "kΩ"});
+
+                    Object[] message = {
+                            "Enter Vin:", vinField, vinUnit,
+                            "Enter Rf:", rfField, rfUnit
+                    };
+
+                    int option = JOptionPane.showConfirmDialog(
+                            null, message, "Calculate Io", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+                    if (option == JOptionPane.OK_OPTION) {
+                        try {
+                            double vin = Double.parseDouble(vinField.getText());
+                            double rf = Double.parseDouble(rfField.getText());
+
+                            if (vinUnit.getSelectedItem().equals("mV")) vin /= 1000.0;
+                            if (rfUnit.getSelectedItem().equals("kΩ")) rf *= 1000;
+
+                            double io = vin / rf;
+
+                            String ioStr;
+                            if (Math.abs(io) >= 1) {
+                                ioStr = String.format("%.2f A", io);
+                            } else if (Math.abs(io) >= 1e-3) {
+                                ioStr = String.format("%.2f mA", io * 1e3);
+                            } else {
+                                ioStr = String.format("%.2f µA", io * 1e6);
+                            }
+
+                            JOptionPane.showMessageDialog(
+                                    null, "The output current (Io) is: " + ioStr,
+                                    "Result", JOptionPane.PLAIN_MESSAGE);
+
+                        } catch (NumberFormatException ex) {
+                            JOptionPane.showMessageDialog(
+                                    null, "Please enter valid numeric values.",
+                                    "Error", JOptionPane.PLAIN_MESSAGE);
+                        }
+                    }
+                }
+
+                // --- Calculate Rf ---
+                else if (selection.equals(choices[1])) {
+                    JTextField vinField = new JTextField();
+                    JComboBox<String> vinUnit = new JComboBox<>(new String[]{"V", "mV"});
+                    JTextField ioField = new JTextField();
+                    JComboBox<String> ioUnit = new JComboBox<>(new String[]{"A", "mA", "µA"});
+
+                    Object[] message = {
+                            "Enter Vin:", vinField, vinUnit,
+                            "Enter Io:", ioField, ioUnit
+                    };
+
+                    int option = JOptionPane.showConfirmDialog(
+                            null, message, "Calculate Rf", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+                    if (option == JOptionPane.OK_OPTION) {
+                        try {
+                            double vin = Double.parseDouble(vinField.getText());
+                            double io = Double.parseDouble(ioField.getText());
+
+                            if (vinUnit.getSelectedItem().equals("mV")) vin /= 1000.0;
+                            if (ioUnit.getSelectedItem().equals("mA")) io /= 1000.0;
+                            if (ioUnit.getSelectedItem().equals("µA")) io /= 1e6;
+
+                            double rf = vin / io;
+
+                            String rfStr;
+                            if (rf >= 1000) {
+                                rfStr = String.format("%.2f kΩ", rf / 1000.0);
+                            } else {
+                                rfStr = String.format("%.2f Ω", rf);
+                            }
+
+                            JOptionPane.showMessageDialog(
+                                    null, "The feedback resistor (Rf) is: " + rfStr,
+                                    "Result", JOptionPane.PLAIN_MESSAGE);
+
+                        } catch (NumberFormatException ex) {
+                            JOptionPane.showMessageDialog(
+                                    null, "Please enter valid numeric values.",
+                                    "Error", JOptionPane.PLAIN_MESSAGE);
+                        }
+                    }
+                }
+
+                // --- Calculate Vin ---
+                else if (selection.equals(choices[2])) {
+                    JTextField ioField = new JTextField();
+                    JComboBox<String> ioUnit = new JComboBox<>(new String[]{"A", "mA", "µA"});
+                    JTextField rfField = new JTextField();
+                    JComboBox<String> rfUnit = new JComboBox<>(new String[]{"Ω", "kΩ"});
+
+                    Object[] message = {
+                            "Enter Io:", ioField, ioUnit,
+                            "Enter Rf:", rfField, rfUnit
+                    };
+
+                    int option = JOptionPane.showConfirmDialog(
+                            null, message, "Calculate Vin", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+                    if (option == JOptionPane.OK_OPTION) {
+                        try {
+                            double io = Double.parseDouble(ioField.getText());
+                            double rf = Double.parseDouble(rfField.getText());
+
+                            if (ioUnit.getSelectedItem().equals("mA")) io /= 1000.0;
+                            if (ioUnit.getSelectedItem().equals("µA")) io /= 1e6;
+                            if (rfUnit.getSelectedItem().equals("kΩ")) rf *= 1000;
+
+                            double vin = io * rf;
+
+                            String vinStr;
+                            if (Math.abs(vin) >= 1) {
+                                vinStr = String.format("%.2f V", vin);
+                            } else {
+                                vinStr = String.format("%.2f mV", vin * 1000.0);
+                            }
+
+                            JOptionPane.showMessageDialog(
+                                    null, "The input voltage (Vin) is: " + vinStr,
+                                    "Result", JOptionPane.PLAIN_MESSAGE);
+
+                        } catch (NumberFormatException ex) {
+                            JOptionPane.showMessageDialog(
+                                    null, "Please enter valid numeric values.",
+                                    "Error", JOptionPane.PLAIN_MESSAGE);
+                        }
+                    }
+                }
+            }
+        });
+
         //////////////////////////////////////////////////////////////////////////////////////////////////////
         /// Jayson - Non Inverting and Integrator Buttons
         // Non-Inverting Button Action
