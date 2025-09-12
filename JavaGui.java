@@ -467,6 +467,136 @@ vcc.addActionListener(new ActionListener() {
         }
     }
 });
+    /////henry ni bois
+        differential.addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+        JTextField r1Field = new JTextField();
+        JComboBox<String> r1Unit = new JComboBox<>(new String[]{"Ω", "kΩ"});
+        JTextField rfField = new JTextField();
+        JComboBox<String> rfUnit = new JComboBox<>(new String[]{"Ω", "kΩ"});
+        JTextField v1Field = new JTextField();
+        JComboBox<String> v1Unit = new JComboBox<>(new String[]{"V", "mV"});
+        JTextField v2Field = new JTextField();
+        JComboBox<String> v2Unit = new JComboBox<>(new String[]{"V", "mV"});
+
+        Object[] message = {
+                "Enter R1:", r1Field, r1Unit,
+                "Enter Rf:", rfField, rfUnit,
+                "Enter V1 (inverting):", v1Field, v1Unit,
+                "Enter V2 (non-inverting):", v2Field, v2Unit
+        };
+
+        int option = JOptionPane.showConfirmDialog(
+                null, message, "Differential Op-Amp Input", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                double r1 = Double.parseDouble(r1Field.getText());
+                double rf = Double.parseDouble(rfField.getText());
+                double v1 = Double.parseDouble(v1Field.getText());
+                double v2 = Double.parseDouble(v2Field.getText());
+
+                if (r1Unit.getSelectedItem().equals("kΩ")) r1 *= 1000;
+                if (rfUnit.getSelectedItem().equals("kΩ")) rf *= 1000;
+
+                // Convert V1
+                double v1Volts = v1;
+                if (v1Unit.getSelectedItem().equals("mV")) v1Volts = v1 / 1000.0;
+
+                // Convert V2
+                double v2Volts = v2;
+                if (v2Unit.getSelectedItem().equals("mV")) v2Volts = v2 / 1000.0;
+
+                // Differential op-amp formula
+                double voVolts = (rf / r1) * (v2Volts - v1Volts);
+
+                // Formatting result
+                String voStr;
+                if (Math.abs(voVolts) >= 1) {
+                    voStr = String.format("%.2f V", voVolts);
+                } else {
+                    voStr = String.format("%.2f mV", voVolts * 1000);
+                }
+
+                JOptionPane.showMessageDialog(null,
+                        "The output voltage (Vo) is: " + voStr,
+                        "Result", JOptionPane.PLAIN_MESSAGE);
+
+                // Compute gain option
+                int computeGain = JOptionPane.showConfirmDialog(
+                        null, "Do you want to compute the Differential Gain?",
+                        "Next Step", JOptionPane.YES_NO_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+                if (computeGain == JOptionPane.YES_OPTION) {
+                    double gain = rf / r1;
+                    String formattedGain = String.format("Differential Gain (Ad): %.2f", gain);
+                    JOptionPane.showMessageDialog(null, formattedGain,
+                            "Differential Gain", JOptionPane.PLAIN_MESSAGE);
+                }
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(null,
+                        "Please enter valid numeric values.",
+                        "Error", JOptionPane.PLAIN_MESSAGE);
+            }
+        }
+    }
+        });
+        /// c to v ni sya
+        cvc.addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+        JTextField rfField = new JTextField();
+        JComboBox<String> rfUnit = new JComboBox<>(new String[]{"Ω", "kΩ", "MΩ"});
+        JTextField iField = new JTextField();
+        JComboBox<String> iUnit = new JComboBox<>(new String[]{"A", "mA", "µA", "nA"});
+
+        Object[] message = {
+                "Enter Feedback Resistor (Rf):", rfField, rfUnit,
+                "Enter Input Current (Iin):", iField, iUnit
+        };
+
+        int option = JOptionPane.showConfirmDialog(
+                null, message, "Current-to-Voltage Converter", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                double rf = Double.parseDouble(rfField.getText());
+                double iin = Double.parseDouble(iField.getText());
+
+                // Convert Rf
+                if (rfUnit.getSelectedItem().equals("kΩ")) rf *= 1e3;
+                if (rfUnit.getSelectedItem().equals("MΩ")) rf *= 1e6;
+
+                // Convert Current
+                if (iUnit.getSelectedItem().equals("mA")) iin *= 1e-3;
+                if (iUnit.getSelectedItem().equals("µA")) iin *= 1e-6;
+                if (iUnit.getSelectedItem().equals("nA")) iin *= 1e-9;
+
+                // Formula Vo = - Iin * Rf
+                double vo = -iin * rf;
+
+                // Format output voltage
+                String voStr;
+                if (Math.abs(vo) >= 1) {
+                    voStr = String.format("%.2f V", vo);
+                } else {
+                    voStr = String.format("%.2f mV", vo * 1e3);
+                }
+
+                JOptionPane.showMessageDialog(null,
+                        "The output voltage (Vo) is: " + voStr,
+                        "Result", JOptionPane.PLAIN_MESSAGE);
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(null,
+                        "Please enter valid numeric values.",
+                        "Error", JOptionPane.PLAIN_MESSAGE);
+            }
+        }
+    }
+    });
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
